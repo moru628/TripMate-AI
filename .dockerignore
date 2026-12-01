@@ -1,0 +1,46 @@
+# Local secrets (supply at runtime with --env-file)
+**/.env
+**/.env.*
+**/.envrc
+**/.aws
+**/.ssh
+**/.pypirc
+
+# Python environments and generated files
+**/.venv
+**/env
+**/venv
+**/ENV
+**/env.bak
+**/venv.bak
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+**/.coverage.*
+**/htmlcov
+
+# This image runs the Python backend only
+frontend/
+**/node_modules
+**/.next
+
+# Repository metadata and local editor settings
+.git/
+.github/
+**/.vscode
+**/.idea
+.agents/
+.codex/
+.gitignore
+
+# Local logs and temporary files
+**/*.log
+**/*.tmp
+**/*.swp
+**/.DS_Store
+**/Thumbs.db
+tempCodeRunnerFile.py
