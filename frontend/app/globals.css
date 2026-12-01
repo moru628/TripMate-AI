@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f8f4;
+  --foreground: #294436;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+::selection {
+  background: #dce8d7;
+  color: #254e3e;
+}
+
+
+/* =========================
+   Markdown 样式
+========================= */
+
+.markdown-content {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #53645a;
+  overflow-wrap: anywhere;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4 {
+  color: #254e3e;
+  font-weight: 600;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.markdown-content h1 {
+  font-size: 26px;
+}
+
+.markdown-content h2 {
+  font-size: 22px;
+}
+
+.markdown-content h3 {
+  font-size: 18px;
+}
+
+.markdown-content p {
+  margin: 12px 0;
+}
+
+.markdown-content strong {
+  font-weight: 600;
+  color: #294436;
+}
+
+.markdown-content ul {
+  list-style: disc;
+  padding-left: 22px;
+  margin: 12px 0;
+}
+
+.markdown-content ol {
+  list-style: decimal;
+  padding-left: 22px;
+  margin: 12px 0;
+}
+
+.markdown-content li {
+  padding: 3px 0;
+}
+
+.markdown-content a {
+  color: #42694d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.markdown-content blockquote {
+  background: #f0f4ed;
+  border-left: 3px solid #95ad8c;
+  border-radius: 0 8px 8px 0;
+  padding: 10px 18px;
+  margin: 20px 0;
+}
+
+.markdown-content hr {
+  border: 0;
+  border-top: 1px solid #e5ebe2;
+  margin: 22px 0;
+}
+
+
+/* =========================
+   Markdown 表格
+========================= */
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.markdown-content th {
+  background: #edf3e9;
+  color: #42614a;
+  font-weight: 600;
+}
+
+.markdown-content th,
+.markdown-content td {
+  padding: 12px 14px;
+  border: 1px solid #e0e7dd;
+  vertical-align: top;
+}
+
+.markdown-content tbody tr:nth-child(even) {
+  background: #fafbf9;
+}
+
+
+/* =========================
+   PDF 打印样式
+========================= */
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+
+  html,
+  body,
+  main {
+    background: white !important;
+    color: #222 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #travel-plan {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .plan-card {
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 8px 0 !important;
+    margin-bottom: 20px !important;
+    break-inside: auto;
+  }
+
+  .plan-card h3 {
+    break-after: avoid;
+  }
+
+  .markdown-content {
+    font-size: 10pt;
+    line-height: 1.6;
+  }
+
+  .markdown-content table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 9pt;
+  }
+
+  .markdown-content th,
+  .markdown-content td {
+    padding: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .markdown-content thead {
+    display: table-header-group;
+  }
+
+  .markdown-content tr {
+    break-inside: avoid;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -1,24 +1,27 @@
-import os
-import re
-import certifi
-import airportsdata
+import os #读取设置环境变量
+import re #使用正则表达式处理文本
+import certifi #提供https证书所需的CA证书集合
+import airportsdata 
 import pycountry
-from dotenv import load_dotenv
+from dotenv import load_dotenv #加载.env环境配置
 from .constant import (
     COUNTRY_ALIASES,
     COUNTRY_MAIN_AIRPORT,
     CITY_MAIN_AIRPORT,
 )
-import requests
+import requests #发送HTTP请求
 
-load_dotenv()
+#COUNTRY_ALIASES：国家名称与别名映射
+#COUNTRY_MAIN_AIRPORT：国家与默认机场映射
+#CITY_MAIN_AIRPORT：城市与默认机场映射
+
+load_dotenv() #加载.env中定义的环境变量
 
 os.environ["SSL_CERT_FILE"] = certifi.where()
-os.environ["REQUESIS_CA_BUNDLE"] = certifi.where()
+os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 
 API_KEY = os.getenv("AVIATIONSTACK_API_KEY")
-
-DEFAULT_ORIGIN_IATA = os.getenv("DEFAULT_ORIGIN_IATA", "DAC")
+DEFAULT_ORIGIN_IATA = os.getenv("DEFAULT_ORIGIN_IATA", "LHR")
 
 BASE_URL = "https://api.aviationstack.com/v1/flights"
 
@@ -43,10 +46,12 @@ AIRPORTS = airportsdata.load("IATA")
 #     }
 # }
 
+#文本清洗
 def clean_text(text: str) -> str:
     text = text.lower().strip()
-    text = re.sub(r"[^a-z0-9\s]", " ", text)
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"[^a-z0-9\s]", " ", text)#替换不是小写字母，数字，空白字符的内容，换为空格
+    # text = re.sub(r"[^a-z0-9\u4e00-\u9fff\s]", " ", text)
+    text = re.sub(r"\s+", " ", text)#替换连续多个空白字符，换为一个空格
 
     stop_words = [
         "flight", "flights", "ticket", "tickets", "trip", "travel",
@@ -59,6 +64,7 @@ def clean_text(text: str) -> str:
     return " ".join(words).strip()
 
 
+#国家名称转换为国家代码
 def country_name_to_code(text: str):
     text = clean_text(text)
 
@@ -83,6 +89,7 @@ def country_name_to_code(text: str):
 
     return None
 
+#判断机场是否属于指定国家
 def airport_country_matches(airport: dict, country_code: str) -> bool:
     airport_country = str(airport.get("country", "")).upper().strip()
 
@@ -100,6 +107,7 @@ def airport_country_matches(airport: dict, country_code: str) -> bool:
 
     return False
 
+#根据国家选择机场
 def get_best_airport_for_country(country_code: str):
     preferred = COUNTRY_MAIN_AIRPORT.get(country_code)
 
@@ -131,6 +139,11 @@ def get_best_airport_for_country(country_code: str):
                 score += 5
 
             candidates.append((score, iata))
+            # candidates = [
+            #     (55, "AAA"),
+            #     (45, "BBB"),
+            #     (5, "CCC")
+            # ]
 
     if not candidates:
         return None
@@ -140,6 +153,7 @@ def get_best_airport_for_country(country_code: str):
     return candidates[0][1]
 
 
+#地名转换为机场IATA代码
 def resolve_location_to_iata(location: str):
     """
     Converts country/city/airport/IATA into IATA code.
@@ -208,6 +222,7 @@ def resolve_location_to_iata(location: str):
 
     return None
 
+#从自然语言中提取地名
 def find_location_mentions(query: str):
     """
     Finds country or city names inside a natural language query.
@@ -216,7 +231,7 @@ def find_location_mentions(query: str):
     q = query.lower()
     mentions = []
 
-    #匹配COUNTRY_ALIASES中的国家名称
+    #匹配COUNTRY_ALIASES中的国家缩写
     for alias in COUNTRY_ALIASES:
         if re.search(rf"\b{re.escape(alias)}\b", q): #re.search()在字符串中查找符合正则表达式的内容，\b单词边界 避免判断us和Australia相同
             mentions.append(alias)
