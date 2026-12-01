@@ -258,20 +258,43 @@ def final_agent(state: TravelState):
       Itinerary:
         {state['itinerary']}
 
-      Format the final answer beautifully using these sections:
+    MANDATORY OUTPUT FORMAT:
 
-      1. Trip Summary
-      2. Flight Information
-      3. Hotel Suggestions
-      4. Day-by-Day Itinerary
-      5. Estimated Budget
-      6. Final Recommendations
+    Start with exactly one Markdown H1 title.
 
-      Important:
-      - Be clear and practical.
-      - Mention that live flight API may not provide ticket prices if pricing is unavailable.
-      - Keep the response useful for real travel planning.
-      """
+    Then generate exactly six sections using
+    the following Markdown H2 headings:
+
+    ## Trip Summary
+    ## Flight Information
+    ## Hotel Suggestions
+    ## Day-by-Day Itinerary
+    ## Estimated Budget
+    ## Final Recommendations
+
+    Formatting Rules:
+    - Use the six headings exactly as written.
+    - Every section heading must start with "## ".
+    - Do not replace headings with bold text.
+    - Do not add numbers before section headings.
+    - Do not add emojis to section headings.
+    - Do not translate the section headings.
+    - Do not rename or omit any section.
+    - Write section content in the user's language.
+    - Do not wrap the entire response in a code block.
+    - Use Markdown tables and lists when appropriate.
+
+    Data Accuracy Rules:
+    - Use the provided trip summary as the source of truth.
+    - Do not invent unavailable flight information.
+    - Do not invent hotel prices or availability.
+    - Do not assume travel dates if not provided.
+    - If information is unavailable, state that clearly.
+    - Clearly distinguish estimated costs from verified prices.
+    - Mention that the flight API may not provide ticket prices.
+
+    Keep the response practical and useful.
+    """
 
     response = llm.invoke([
         SystemMessage(content="You are a professional AI travel booking assistant."),

@@ -4,59 +4,71 @@ const SECTIONS = [
   {
     id: "summary",
     title: "Trip Summary",
-    keywords: /summary|overview|旅行概览|行程概览|旅行摘要/,
+    keywords:
+      /^(trip summary|travel summary|summary|overview|旅行概览|行程概览|旅行摘要)$/,
   },
   {
     id: "flights",
     title: "Flight Information",
-    keywords: /flight|航班|机票/,
+    keywords:
+      /^(flight information|flight details|flights|航班信息|机票信息|航班)$/,
   },
   {
     id: "hotels",
     title: "Hotel Suggestions",
-    keywords: /hotel|accommodation|酒店|住宿/,
+    keywords:
+      /^(hotel suggestions|hotel recommendations|accommodation|hotels|酒店推荐|住宿推荐)$/,
   },
   {
     id: "itinerary",
     title: "Day-by-Day Itinerary",
-    keywords: /itinerary|day-by-day|每日行程|行程安排/,
+    keywords:
+      /^(day-by-day itinerary|daily itinerary|itinerary|每日行程|行程安排)$/,
   },
   {
     id: "budget",
     title: "Estimated Budget",
-    keywords: /budget|cost|expense|预算|费用/,
+    keywords:
+      /^(estimated budget|travel budget|budget|预算|费用估算|旅行预算)$/,
   },
   {
     id: "recommendations",
     title: "Final Recommendations",
-    keywords: /recommendation|suggestion|tips|建议|注意事项/,
+    keywords:
+      /^(final recommendations|recommendations|travel tips|tips|旅行建议|最终建议|注意事项)$/,
   },
 ];
 
 // 清洗章节标题
 function normalizeTitle(title: string): string {
   return title
-    // 移除数字 Emoji 中的特殊 Unicode 字符
+    // 移除数字 Emoji 中的特殊字符
     .replace(/[\uFE0F\u20E3]/g, "")
 
-    // 移除标题中的 Emoji
+    // 移除 Emoji
     .replace(/\p{Extended_Pictographic}/gu, "")
-
-    // 移除标题前面的数字编号
-    .replace(/^[\s\d.、):：\-]+/, "")
 
     // 统一不同类型的连字符
     .replace(/[\u2010-\u2015]/g, "-")
 
+    // 移除 Markdown 标题符号
+    .replace(/^#{1,6}[ \t]+/, "")
+
     // 移除 Markdown 加粗符号
     .replace(/\*\*/g, "")
+
+    // 移除数字编号
+    .replace(/^[\s\d.、):：\-]+/, "")
 
     .trim();
 }
 
 // 根据标题识别章节类型
 function identifySection(title: string) {
-  const normalizedTitle = normalizeTitle(title).toLowerCase();
+  const normalizedTitle = normalizeTitle(title)
+    .replace(/\s*[\(（][^()（）]*[\)）]\s*$/, "")
+    .trim()
+    .toLowerCase();
 
   return SECTIONS.find((item) =>
     item.keywords.test(normalizedTitle)
@@ -89,7 +101,8 @@ export function parseTravelPlan(markdown: string): {
     titleMatch?.[1]?.trim() || "Your travel plan";
 
   // 匹配所有二级、三级标题
-  const headingRegex = /^#{2,3}[ \t]+(.+)$/gm;
+  const headingRegex =
+  /^(#{2,6}[ \t]+[^\n]+|\*\*[^\n]+?\*\*|\d+[.、)][ \t]+[^\n]+)[ \t]*$/gm;
 
   // 获取所有标题，再筛选出已知的六种章节
   const matches = Array.from(
